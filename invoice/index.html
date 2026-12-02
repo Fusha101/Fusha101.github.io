@@ -38,6 +38,10 @@
   .qr { display: flex; align-items: center; gap: 14px; margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); }
   .qr img { width: 132px; height: 132px; image-rendering: pixelated; }
   .qr p { color: var(--muted); font-size: 12px; margin: 0; }
+  .official { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--line); text-align: center; }
+  .official a { display: inline-block; text-decoration: none; padding: 12px 18px; }
+  .official p { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
+  @media print { .official a { display: none; } }
   .msg { text-align: center; color: var(--muted); padding: 60px 16px; }
   @media print { body { background: #fff; } .bar { display: none; } .sheet { border: 0; padding: 0; } main { padding: 0; } }
 </style>
@@ -79,7 +83,7 @@
       <div class="head">
         <div><div class="logo">${esc(lang === 'en' ? inv.brand_en : inv.brand_ar)}</div>
           <div class="seller">${esc(inv.seller_name)}<br>${T('VAT number', 'الرقم الضريبي')}: <b dir="ltr">${esc(inv.seller_vat)}</b></div></div>
-        <div class="kind ${credit ? 'credit' : ''}">${credit ? 'إشعار دائن' : 'فاتورة ضريبية مبسطة'}<small>${credit ? 'Credit note' : 'Simplified tax invoice'}</small></div>
+        <div class="kind ${credit ? 'credit' : ''}">${inv.wafeq ? (credit ? 'ملخص إشعار الدائن' : 'ملخص الفاتورة') : (credit ? 'إشعار دائن' : 'فاتورة ضريبية مبسطة')}<small>${inv.wafeq ? (credit ? 'Credit note summary' : 'Invoice summary') : (credit ? 'Credit note' : 'Simplified tax invoice')}</small></div>
       </div>
       <div class="facts">
         <div><b>${T('Invoice number', 'رقم الفاتورة')}</b><span dir="ltr">${esc(inv.number)}</span></div>
@@ -96,7 +100,11 @@
         <div><span>${T(`VAT ${Number(inv.vat_pct)}%`, `ضريبة القيمة المضافة ${Number(inv.vat_pct)}٪`)}</span><span>${money(inv.vat)}</span></div>
         <div class="grand"><span>${credit ? T('Refunded (incl. VAT)', 'المبلغ المسترد شامل الضريبة') : T('Total including VAT', 'الإجمالي شامل الضريبة')}</span><span>${money(inv.total)} ${T('SAR', 'ر.س')}</span></div>
       </div>
-      <div class="qr"><img alt="ZATCA QR" src="${qrImg(inv.qr)}"><p>${T('Scan with the ZATCA app to verify this invoice.', 'امسح الرمز بتطبيق هيئة الزكاة والضريبة والجمارك للتحقق من الفاتورة.')}</p></div>`;
+      ${!inv.wafeq
+        ? `<div class="qr"><img alt="ZATCA QR" src="${qrImg(inv.qr)}"><p>${T('Scan with the ZATCA app to verify this invoice.', 'امسح الرمز بتطبيق هيئة الزكاة والضريبة والجمارك للتحقق من الفاتورة.')}</p></div>`
+        : inv.pdf
+          ? `<div class="official"><a class="btn dark" id="pdf" href="${SB_URL}/functions/v1/wafeq-pdf?k=${token}" target="_blank" rel="noopener noreferrer">📄 ${T('Official invoice (PDF with ZATCA QR)', 'الفاتورة الرسمية (PDF مع رمز هيئة الزكاة)')}</a><p>${T('Issued through Wafeq and reported to ZATCA.', 'صادرة عبر وافق ومُبلّغ عنها لهيئة الزكاة والضريبة والجمارك.')}</p></div>`
+          : `<div class="official"><p>⏳ ${T('Your official invoice is being issued and reported to ZATCA — it will be ready here in a few minutes.', 'فاتورتك الرسمية قيد الإصدار والإبلاغ لهيئة الزكاة والضريبة والجمارك — ستكون جاهزة هنا خلال دقائق.')}</p></div>`}`;
   }
 
   document.getElementById('lang').onclick = () => { lang = lang === 'en' ? 'ar' : 'en'; render(); };
