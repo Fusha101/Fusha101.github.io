@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>FUSHA Host · مضيف فسحة</title>
+<link rel="icon" type="image/png" sizes="64x64" href="/fusha-icon-64.png">
+<link rel="apple-touch-icon" href="/fusha-icon-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap" rel="stylesheet">
+<style>
+  :root { --deep:#6B5038; --gold:#E2C08A; --cream:#F6EFE4; --ink:#3A2816; --muted:#8C7458; --line:#E8DCC8; --green:#3E7B4F; --red:#A8432F; --card:#fff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--cream); color: var(--ink); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif; }
+  header { background: linear-gradient(180deg, #6B5038, #4A3524); color: #fff; padding: 16px 16px 28px; border-radius: 0 0 24px 24px; text-align: center; position: relative; }
+  .logo { font-family: 'Aref Ruqaa', serif; font-weight: 700; font-size: 36px; line-height: 1.2; color: #F6E7C8; }
+  .lang { position: absolute; top: 14px; inset-inline-end: 14px; background: rgba(255,255,255,.12); color: #F6E7C8; border: 1px solid rgba(255,255,255,.25); border-radius: 20px; padding: 4px 12px; font: inherit; font-size: 13px; cursor: pointer; }
+  #hostName { color: #F6E7C8; font-weight: 800; font-size: 18px; }
+  #hello { color: #E6D3B8; font-size: 13px; }
+  main { max-width: 560px; margin: -16px auto 0; padding: 0 16px 48px; }
+  h2 { font-size: 17px; margin: 22px 4px 8px; display: flex; align-items: center; gap: 8px; }
+  .count { background: var(--red); color: #fff; border-radius: 12px; font-size: 12px; padding: 1px 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 12px; }
+  .card.new { border: 2px solid var(--gold); box-shadow: 0 4px 16px rgba(107,80,56,.12); }
+  .title { font-weight: 800; font-size: 16px; }
+  .meta { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .line { margin-top: 6px; font-size: 15px; }
+  .row { display: flex; gap: 10px; margin-top: 12px; }
+  .btn { flex: 1; text-align: center; border: 0; border-radius: 14px; padding: 13px; font: inherit; font-weight: 800; cursor: pointer; text-decoration: none; display: inline-block; }
+  .btn:disabled { opacity: .6; }
+  .ok { background: var(--green); color: #fff; }
+  .no { background: #F6E3DD; color: var(--red); }
+  .light { background: #F1E7D6; color: var(--deep); }
+  .dark { background: var(--deep); color: #fff; }
+  .tag { display: inline-block; border-radius: 10px; padding: 2px 9px; font-size: 12px; font-weight: 800; }
+  .tag.paid { background: #E3F0E6; color: var(--green); }
+  .tag.done { background: #EEE6D9; color: var(--muted); }
+  .note { background: #FFF5E3; color: #856137; border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+  .err { background: #FBE9E4; color: var(--red); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+  .okmsg { background: #E3F0E6; color: var(--green); border-radius: 12px; padding: 10px 12px; font-size: 14px; margin-top: 8px; }
+  .code { display: flex; gap: 8px; margin-top: 10px; }
+  .code input { flex: 1; min-width: 0; font: inherit; font-size: 24px; letter-spacing: 8px; text-align: center; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px; direction: ltr; }
+  .days { display: flex; flex-wrap: wrap; gap: 8px; }
+  .day { border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 7px 11px; font: inherit; font-size: 14px; cursor: pointer; }
+  .day.busy { background: #F6E3DD; border-color: #E8B9AC; color: var(--red); text-decoration: line-through; }
+  .day.has { border-color: var(--green); color: var(--green); font-weight: 800; }
+  .money { display: flex; gap: 10px; }
+  .money .card { flex: 1; text-align: center; margin: 0; }
+  .big { font-size: 24px; font-weight: 900; color: var(--deep); }
+  .empty { color: var(--muted); text-align: center; padding: 14px; font-size: 14px; }
+  .spin { width: 34px; height: 34px; border: 4px solid #EADFCB; border-top-color: var(--deep); border-radius: 50%; margin: 24px auto; animation: s 1s linear infinite; }
+  @keyframes s { to { transform: rotate(360deg); } }
+  .muted { color: var(--muted); font-size: 13px; }
+  bdi { unicode-bidi: isolate; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <button class="lang" id="lang" type="button">English</button>
+  <div class="logo" aria-label="FUSHA">فسحة</div>
+  <div id="hostName"></div>
+  <div id="hello"></div>
+</header>
+<main>
+  <div id="loading"><div class="spin"></div></div>
+  <div id="error" class="card" hidden><div class="err" id="errorText"></div></div>
+  <div id="app" hidden>
+    <div id="flash"></div>
+    <h2><span data-t="Waiting for your answer|بانتظار ردّك"></span> <span class="count" id="newCount" hidden></span></h2>
+    <div id="newList"></div>
+    <h2 data-t="Upcoming|القادمة"></h2>
+    <div id="upList"></div>
+    <h2 data-t="Busy days|الأيام المشغولة"></h2>
+    <div class="card">
+      <div class="muted" data-t="Tap a day you’re not available. FUSHA stops taking bookings for it. Tap again to open it.|اضغط على اليوم اللي ما تقدر فيه. فسحة توقف الحجز فيه. اضغط مرة ثانية لفتحه."></div>
+      <div class="days" id="days" style="margin-top:10px"></div>
+      <div class="row" style="align-items:center">
+        <input type="date" id="pickDay" style="flex:1;font:inherit;padding:9px;border:1.5px solid var(--line);border-radius:12px;min-width:0">
+        <button class="btn light" id="blockBtn" type="button" data-t="Mark busy|سكّر اليوم" style="flex:0 0 auto;padding:11px 16px"></button>
+      </div>
+    </div>
+    <h2 data-t="Your money|مستحقاتك"></h2>
+    <div class="money">
+      <div class="card"><div class="muted" data-t="Owed to you|مستحق لك"></div><div class="big"><bdi id="owed"></bdi></div><div class="muted" data-t="Paid monthly|يُحوّل شهرياً"></div></div>
+      <div class="card"><div class="muted" data-t="Coming bookings|حجوزات قادمة"></div><div class="big"><bdi id="coming"></bdi></div><div class="muted" data-t="After check-in|بعد الحضور"></div></div>
+    </div>
+    <div id="payouts"></div>
+    <h2 data-t="Recent|السابقة"></h2>
+    <div id="pastList"></div>
+    <p class="muted" style="text-align:center;margin-top:24px" data-t="This link is private to you. Don’t share it. Questions? Reply to FUSHA’s message.|هذا الرابط خاص فيك. لا تشاركه مع أحد. عندك سؤال؟ رد على رسالة فسحة."></p>
+  </div>
+</main>
+<script>
+(() => {
+  const SB_URL = 'https://hdamabirkrctwydvmwmh.supabase.co', SB_KEY = 'sb_publishable_Qi5FgGCaExyGCwG6bfpL9A_e7oShtCe';
+  const qs = new URLSearchParams(location.search);
+  const token = (qs.get('t') || '').trim();
+  let lang = qs.get('lang') || null;
+  let data = null;
+  const $ = id => document.getElementById(id);
+  const ar = () => lang !== 'en';
+  const tr = s => { const [en, a] = s.split('|'); return ar() ? a : en; };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sar = n => `${Number(n || 0).toLocaleString(ar() ? 'ar-SA-u-nu-latn' : 'en-GB', { maximumFractionDigits: 2 })} ${tr('SAR|ر.س')}`;
+  const dayName = d => new Date(d + 'T12:00:00').toLocaleDateString(ar() ? 'ar-SA-u-nu-latn' : 'en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  const dayShort = d => new Date(d + 'T12:00:00').toLocaleDateString(ar() ? 'ar-SA-u-nu-latn' : 'en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+  const people = n => ar() ? `${n} ${n === 1 ? 'شخص' : n === 2 ? 'شخصين' : 'أشخاص'}` : `${n} ${n === 1 ? 'person' : 'people'}`;
+  const rpc = async (fn, args) => {
+    const r = await fetch(`${SB_URL}/rest/v1/rpc/${fn}`, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(args || {}) });
+    const body = await r.json().catch(() => null);
+    if (!r.ok) throw new Error((body && body.message) || 'ERROR');
+    return body;
+  };
+  const ERR = {
+    NOT_FOUND: 'This link isn’t valid any more. Ask FUSHA for your new link.|هذا الرابط ما عاد يشتغل. اطلب رابطك الجديد من فسحة.',
+    BAD_STATUS_CHANGE: 'This booking already changed. The page has been refreshed.|هذا الحجز تغيّر. حدّثنا الصفحة.',
+    NOT_TODAY: 'Check-in opens on the day of the booking.|تسجيل الحضور يفتح يوم الحجز.',
+    TOO_MANY_TRIES: 'Too many wrong codes. Contact FUSHA to check this guest in.|محاولات خاطئة كثيرة. تواصل مع فسحة لتسجيل حضور هذا الضيف.',
+    HAS_BOOKINGS: 'You have bookings on this day, so it can’t be marked busy. Contact FUSHA if you can’t make it.|عندك حجوزات في هذا اليوم، فما تقدر تسكّره. تواصل مع فسحة إذا ما تقدر.',
+    BAD_DATE: 'Pick a day from today onwards.|اختر يوم من اليوم وطالع.',
+  };
+  const errText = e => { const k = Object.keys(ERR).find(k => String(e.message).includes(k)); return tr(k ? ERR[k] : 'Something went wrong. Check your internet and try again.|صار خطأ. تأكد من الإنترنت وحاول مرة ثانية.'); };
+  const flash = (msg, kind) => { $('flash').innerHTML = `<div class="${kind || 'okmsg'}">${esc(msg)}</div>`; window.scrollTo({ top: 0, behavior: 'smooth' }); setTimeout(() => { $('flash').innerHTML = ''; }, 6000); };
+  const show = id => ['loading', 'error', 'app'].forEach(x => $(x).hidden = x !== id);
+
+  function applyLang() {
+    document.documentElement.lang = ar() ? 'ar' : 'en'; document.documentElement.dir = ar() ? 'rtl' : 'ltr';
+    document.querySelectorAll('[data-t]').forEach(el => { el.textContent = tr(el.dataset.t); });
+    $('lang').textContent = ar() ? 'English' : 'العربية';
+  }
+  $('lang').onclick = () => { lang = ar() ? 'en' : 'ar'; applyLang(); if (data) render(data); };
+
+  function bookingCard(b, today) {
+    const title = esc(ar() ? b.title_ar : b.title_en);
+    const when = `${esc(dayName(b.date))}${b.start_time ? ' · ' + esc(b.start_time) : ''}`;
+    const base = `<div class="title">${title}</div>
+      <div class="line">📅 ${when}</div>
+      <div class="line">👥 ${esc(people(b.people))} · ${esc(b.guest)}</div>
+      ${b.note ? `<div class="note">💬 ${esc(b.note)}</div>` : ''}
+      <div class="meta"><bdi>#${esc(b.code)}</bdi> · ${b.paid ? `<span class="tag paid">${tr('Paid to FUSHA ✓|مدفوع لفسحة ✓')}</span> · ${tr('You get|لك')} <bdi>${esc(sar(b.host_amount))}</bdi>` : tr('Guest pays you on the day|الضيف يدفع لك يوم التجربة')}</div>`;
+    if (b.status === 'new') {
+      const by = b.confirm_by ? new Date(b.confirm_by).toLocaleTimeString(ar() ? 'ar-SA-u-nu-latn' : 'en-GB', { hour: 'numeric', minute: '2-digit' }) : '';
+      return `<div class="card new">${base}
+        ${by ? `<div class="note">${tr('Please answer before|رجاءً رد قبل')} <bdi>${esc(by)}</bdi>. ${tr('After that it’s cancelled and the guest refunded.|بعدها يُلغى ويُرجع المبلغ للضيف.')}</div>` : ''}
+        <div class="row"><button class="btn ok" data-act="confirm" data-id="${b.id}">✅ ${tr('Confirm|أكّد')}</button><button class="btn no" data-act="decline" data-id="${b.id}">${tr('Decline|اعتذر')}</button></div></div>`;
+    }
+    if (b.status === 'confirmed') {
+      const checkinOpen = b.date === today || b.date === addDays(today, -1);
+      const phoneNote = !b.guest_phone && b.date > today ? `<div class="muted" style="margin-top:8px">${tr('The guest’s number appears here on the day.|رقم الضيف يظهر هنا يوم التجربة.')}</div>` : '';
+      return `<div class="card">${base}
+        ${b.guest_phone ? `<div class="row"><a class="btn light" href="tel:${esc(b.guest_phone)}">📞 ${tr('Call the guest|اتصل بالضيف')}</a></div>` : phoneNote}
+        ${checkinOpen ? `<div class="muted" style="margin-top:12px">${tr('When the guest arrives, ask for their 4-digit check-in code:|لما يوصل الضيف، اطلب منه رمز الحضور (٤ أرقام):')}</div>
+          <div class="code"><input inputmode="numeric" maxlength="4" pattern="[0-9]*" id="code-${b.id}" placeholder="••••" aria-label="${tr('Check-in code|رمز الحضور')}"><button class="btn dark" style="flex:0 0 auto;padding:12px 18px" data-act="checkin" data-id="${b.id}">${tr('Check in|سجّل الحضور')}</button></div>`
+          : `<div class="muted" style="margin-top:8px">${tr('Check-in opens on the day.|تسجيل الحضور يفتح يوم التجربة.')}</div>`}
+      </div>`;
+    }
+    return `<div class="card">${base}<div class="meta" style="margin-top:6px"><span class="tag done">${tr('Checked in ✓|تم الحضور ✓')}</span></div></div>`;
+  }
+  const addDays = (d, n) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+  function render(d) {
+    data = d;
+    if (!lang) lang = d.host.language === 'en' ? 'en' : 'ar';
+    applyLang();
+    $('hostName').textContent = ar() ? d.host.name_ar : d.host.name_en;
+    $('hello').textContent = tr('Your bookings with FUSHA|حجوزاتك مع فسحة');
+    const today = d.today;
+    const nw = d.bookings.filter(b => b.status === 'new');
+    const up = d.bookings.filter(b => b.status === 'confirmed');
+    const past = d.bookings.filter(b => b.status === 'completed').reverse();
+    $('newCount').hidden = !nw.length; $('newCount').textContent = nw.length;
+    $('newList').innerHTML = nw.length ? nw.map(b => bookingCard(b, today)).join('') : `<div class="empty">${tr('Nothing waiting. New bookings arrive here and by message.|ما فيه شيء ينتظر. الحجوزات الجديدة توصل هنا وبرسالة.')}</div>`;
+    $('upList').innerHTML = up.length ? up.map(b => bookingCard(b, today)).join('') : `<div class="empty">${tr('No confirmed bookings yet.|ما فيه حجوزات مؤكدة بعد.')}</div>`;
+    $('pastList').innerHTML = past.length ? past.slice(0, 10).map(b => bookingCard(b, today)).join('') : `<div class="empty">${tr('No completed bookings yet.|ما فيه حجوزات مكتملة بعد.')}</div>`;
+    // Busy days: the days FUSHA runs your experiences (next 60), plus any you've blocked.
+    const bookedDays = new Set(d.bookings.filter(b => b.status === 'new' || b.status === 'confirmed').map(b => b.date));
+    const blocked = new Set(d.blocked.map(String));
+    const days = [...new Set([...d.run_dates.map(String), ...blocked])].filter(x => x <= addDays(today, 60)).sort();
+    $('days').innerHTML = days.length ? days.map(x => `<button class="day ${blocked.has(x) ? 'busy' : bookedDays.has(x) ? 'has' : ''}" data-day="${x}" type="button">${esc(dayShort(x))}${bookedDays.has(x) ? ' · 📅' : ''}</button>`).join('')
+      : `<div class="muted">${tr('No dates scheduled yet. FUSHA adds them for you.|ما فيه مواعيد بعد. فسحة تضيفها لك.')}</div>`;
+    $('pickDay').min = today;
+    $('owed').textContent = sar(d.earnings.owed);
+    $('coming').textContent = sar(d.earnings.upcoming);
+    $('payouts').innerHTML = d.earnings.payouts.length ? `<div class="card"><div class="muted" style="margin-bottom:6px">${tr('Transfers from FUSHA|تحويلات فسحة')}</div>${d.earnings.payouts.map(p => `<div class="line" style="display:flex;justify-content:space-between"><span>${esc(dayShort(p.date))} · ${p.bookings} ${tr('booking(s)|حجز')}</span><b><bdi>${esc(sar(p.amount))}</bdi></b></div>`).join('')}</div>` : '';
+    show('app');
+  }
+
+  async function load(quiet) {
+    if (!token) { $('errorText').textContent = tr(ERR.NOT_FOUND); show('error'); return; }
+    try { render(await rpc('host_overview', { p_token: token })); }
+    catch (e) { if (!quiet) { applyLang(); $('errorText').textContent = errText(e); show('error'); } }
+  }
+
+  document.addEventListener('click', async ev => {
+    const btn = ev.target.closest('button');
+    if (!btn) return;
+    const act = btn.dataset.act, id = btn.dataset.id, day = btn.dataset.day;
+    try {
+      if (act === 'confirm' || act === 'decline') {
+        if (act === 'decline' && !confirm(tr('Decline this booking? The guest gets a full refund.|تعتذر عن هذا الحجز؟ الضيف يسترجع المبلغ كامل.'))) return;
+        btn.disabled = true;
+        render(await rpc('host_respond', { p_token: token, p_request: id, p_action: act }));
+        flash(act === 'confirm' ? tr('Confirmed ✅ We told the guest.|تم التأكيد ✅ بلّغنا الضيف.') : tr('Declined. The guest will be refunded.|تم الاعتذار. بيسترجع الضيف المبلغ.'));
+      } else if (act === 'checkin') {
+        const code = ($('code-' + id).value || '').trim();
+        if (!/^\d{4}$/.test(code)) { flash(tr('Enter the 4-digit code from the guest’s app.|أدخل الرمز من ٤ أرقام من تطبيق الضيف.'), 'err'); return; }
+        btn.disabled = true;
+        const r = await rpc('host_checkin', { p_token: token, p_request: id, p_code: code });
+        if (r.ok) { flash(tr('Checked in ✅ Enjoy the experience!|تم تسجيل الحضور ✅ بالتوفيق!')); await load(true); }
+        else { btn.disabled = false; flash(tr('That code isn’t right. Tries left: |الرمز غير صحيح. المحاولات المتبقية: ') + r.tries_left, 'err'); }
+      } else if (day) {
+        const busy = btn.classList.contains('busy');
+        btn.disabled = true;
+        render(await rpc('host_set_blocked', { p_token: token, p_day: day, p_blocked: !busy }));
+        flash(busy ? tr('Day opened for bookings.|اليوم مفتوح للحجز.') : tr('Day marked busy. No new bookings on it.|سكّرنا اليوم. ما فيه حجوزات جديدة فيه.'));
+      } else if (btn.id === 'blockBtn') {
+        const v = $('pickDay').value;
+        if (!v) return;
+        btn.disabled = true;
+        render(await rpc('host_set_blocked', { p_token: token, p_day: v, p_blocked: true }));
+        $('pickDay').value = '';
+        flash(tr('Day marked busy. No new bookings on it.|سكّرنا اليوم. ما فيه حجوزات جديدة فيه.'));
+      }
+    } catch (e) {
+      flash(errText(e), 'err');
+      await load(true);
+    } finally { btn.disabled = false; }
+  });
+
+  applyLang();
+  load(false);
+  setInterval(() => { if (!document.hidden) load(true); }, 60000);
+})();
+</script>
+</body>
+</html>

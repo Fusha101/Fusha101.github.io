@@ -53,7 +53,8 @@
   <div id="checking" class="card center" hidden><div class="spin"></div><h1 data-t="Confirming your payment…|نتأكد من الدفع…"></h1><p class="muted" data-t="This takes a few seconds. Please don’t close this page.|ياخذ ثواني. لا تقفل الصفحة."></p></div>
   <div id="done" class="card center" hidden>
     <div class="big">✅</div><h1 data-t="Payment received|تم الدفع"></h1>
-    <p class="muted"><span data-t="Your order was sent to|أرسلنا طلبك إلى"></span> <b class="shopname"></b>. <span data-t="You’ll get updates in the app.|بتوصلك التحديثات في التطبيق."></span></p>
+    <p class="muted" id="doneOrder"><span data-t="Your order was sent to|أرسلنا طلبك إلى"></span> <b class="shopname"></b>. <span data-t="You’ll get updates in the app.|بتوصلك التحديثات في التطبيق."></span></p>
+    <p class="muted" id="doneBooking" hidden><span data-t="Your booking for|حجزك في"></span> <b class="shopname"></b> <span data-t="was sent to the host. They’ll confirm within a few hours — if they can’t, you get a full refund.|وصل للمضيف. بيأكد خلال ساعات — وإذا ما قدر ترجع لك فلوسك كاملة."></span></p>
     <a class="btn" href="fusha://" data-t="Back to FUSHA|ارجع لفسحة"></a>
   </div>
   <div id="closed" class="card center" hidden>
@@ -67,7 +68,12 @@
 (() => {
   const SB_URL = 'https://hdamabirkrctwydvmwmh.supabase.co', SB_KEY = 'sb_publishable_Qi5FgGCaExyGCwG6bfpL9A_e7oShtCe';
   const qs = new URLSearchParams(location.search);
-  const order = qs.get('o'), token = qs.get('t'), returnedId = qs.get('id');
+  // ?o=… is a shop order, ?b=… an experience booking.
+  const booking = qs.get('b'), order = booking || qs.get('o'), token = qs.get('t'), returnedId = qs.get('id');
+  const FN = booking
+    ? { status: 'booking_payment_status', attach: 'attach_booking_payment', key: 'p_booking', param: 'b', meta: 'booking_id', what: 'booking' }
+    : { status: 'card_payment_status', attach: 'attach_card_payment', key: 'p_order', param: 'o', meta: 'order_id', what: 'order' };
+  const args = extra => Object.assign({ [FN.key]: order, p_token: token }, extra || {});
   let lang = (qs.get('lang') || (navigator.language || 'ar')).startsWith('en') ? 'en' : 'ar';
   let state = null;
   const $ = id => document.getElementById(id);
@@ -93,7 +99,7 @@
 
   function render(s, triedPayment) {
     state = s; applyLang();
-    if (s.payment_status === 'paid') { show('done'); return; }
+    if (s.payment_status === 'paid') { $('doneOrder').hidden = !!booking; $('doneBooking').hidden = !booking; show('done'); return; }
     if (s.status === 'awaiting_payment' && s.checking) { show('checking'); return 'wait'; }
     if (s.status === 'awaiting_payment') {
       $('code').textContent = '#' + s.code;
@@ -101,7 +107,9 @@
       $('retry').hidden = !triedPayment;
       show('pay'); mountForm(); return;
     }
-    $('closedTitle').textContent = s.status === 'cancelled' ? tr('This order was cancelled. Nothing more to pay.|تم إلغاء هذا الطلب. ما عليك دفع شيء.') : tr('Nothing to pay for this order.|ما عليك دفع شيء لهذا الطلب.');
+    $('closedTitle').textContent = booking
+      ? (s.status === 'cancelled' ? tr('This booking was cancelled — it wasn’t paid within 10 minutes. Book again in the app.|تم إلغاء هذا الحجز لأنه ما انْدفع خلال ١٠ دقائق. احجز من جديد في التطبيق.') : tr('Nothing to pay for this booking.|ما عليك دفع شيء لهذا الحجز.'))
+      : (s.status === 'cancelled' ? tr('This order was cancelled. Nothing more to pay.|تم إلغاء هذا الطلب. ما عليك دفع شيء.') : tr('Nothing to pay for this order.|ما عليك دفع شيء لهذا الطلب.'));
     show('closed');
   }
 
@@ -112,20 +120,20 @@
     Moyasar.init({
       element: '.mysr-form', language: lang,
       amount: state.amount, currency: 'SAR',
-      description: `FUSHA order #${state.code}`,
+      description: `FUSHA ${FN.what} #${state.code}`,
       publishable_api_key: config.publishable_key,
-      callback_url: `${location.origin}${location.pathname}?o=${encodeURIComponent(order)}&t=${encodeURIComponent(token)}&lang=${lang}`,
+      callback_url: `${location.origin}${location.pathname}?${FN.param}=${encodeURIComponent(order)}&t=${encodeURIComponent(token)}&lang=${lang}`,
       methods, supported_networks: ['mada', 'visa', 'mastercard'],
-      metadata: { order_id: order, order_code: state.code },
+      metadata: { [FN.meta]: order, code: state.code },
       apple_pay: { country: 'SA', label: 'FUSHA', validate_merchant_url: 'https://api.moyasar.com/v1/applepay/initiate' },
       // Save the payment id before 3-D Secure, so the order can be confirmed even if this page is closed.
-      on_completed: async payment => { await rpc('attach_card_payment', { p_order: order, p_token: token, p_payment_id: payment.id }); },
+      on_completed: async payment => { await rpc(FN.attach, args({ p_payment_id: payment.id })); },
     });
   }
 
   async function poll(tried) {
     for (let i = 0; i < 40; i++) {
-      const s = await rpc('card_payment_status', { p_order: order, p_token: token });
+      const s = await rpc(FN.status, args());
       if (render(s, tried) !== 'wait') return;
       await new Promise(r => setTimeout(r, i < 10 ? 1500 : 3000));
     }
@@ -139,7 +147,7 @@
       config = await rpc('card_payments_config');
       if (returnedId && /^[0-9a-fA-F-]{36}$/.test(returnedId)) {
         show('checking');
-        const s = await rpc('attach_card_payment', { p_order: order, p_token: token, p_payment_id: returnedId });
+        const s = await rpc(FN.attach, args({ p_payment_id: returnedId }));
         if (render(s, true) === 'wait') await poll(true);
         return;
       }
