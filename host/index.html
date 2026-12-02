@@ -183,8 +183,23 @@
     $('pickDay').min = today;
     $('owed').textContent = sar(d.earnings.owed);
     $('coming').textContent = sar(d.earnings.upcoming);
-    $('payouts').innerHTML = d.earnings.payouts.length ? `<div class="card"><div class="muted" style="margin-bottom:6px">${tr('Transfers from FUSHA|تحويلات فسحة')}</div>${d.earnings.payouts.map(p => `<div class="line" style="display:flex;justify-content:space-between"><span>${esc(dayShort(p.date))} · ${p.bookings} ${tr('booking(s)|حجز')}</span><b><bdi>${esc(sar(p.amount))}</bdi></b></div>`).join('')}</div>` : '';
+    renderPayouts(d.earnings.payouts, null);
+    // Every transfer and the total received (older databases: the last 10 only).
+    rpc('host_payouts_all', { p_token: token }).then(all => { if (all && Array.isArray(all.payouts)) renderPayouts(all.payouts, all); }).catch(() => {});
     show('app');
+  }
+
+  // Transfers from FUSHA: the latest 10, "Show all" for the rest, and the total received.
+  let showAllPayouts = false, lastPayouts = [], lastSummary = null;
+  const payDay = d => new Date(String(d) + 'T12:00:00').toLocaleDateString(ar() ? 'ar-SA-u-nu-latn' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  function renderPayouts(list, summary) {
+    lastPayouts = list || []; lastSummary = summary;
+    if (!lastPayouts.length) { $('payouts').innerHTML = ''; return; }
+    const shown = showAllPayouts ? lastPayouts : lastPayouts.slice(0, 10);
+    const total = summary ? `<div class="line" style="display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:8px;margin-top:10px"><span>${tr('Total received|إجمالي المستلم')} · ${summary.count} ${tr('transfer(s)|تحويل')}</span><b><bdi>${esc(sar(summary.total))}</bdi></b></div>` : '';
+    const more = lastPayouts.length > 10 ? `<button type="button" id="payMore" class="btn light" style="width:100%;margin-top:10px;padding:10px">${showAllPayouts ? tr('Show less|عرض أقل') : tr(`Show all ${lastPayouts.length}|عرض الكل (${lastPayouts.length})`)}</button>` : '';
+    $('payouts').innerHTML = `<div class="card"><div class="muted" style="margin-bottom:6px">${tr('Transfers from FUSHA|تحويلات فسحة')}</div>${shown.map(p => `<div class="line" style="display:flex;justify-content:space-between"><span>${esc(payDay(p.date))} · ${p.bookings} ${tr('booking(s)|حجز')}</span><b><bdi>${esc(sar(p.amount))}</bdi></b></div>`).join('')}${total}${more}</div>`;
+    const btn = $('payMore'); if (btn) btn.onclick = () => { showAllPayouts = !showAllPayouts; renderPayouts(lastPayouts, lastSummary); };
   }
 
   async function load(quiet) {
