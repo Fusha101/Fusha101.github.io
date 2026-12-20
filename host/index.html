@@ -148,7 +148,7 @@
     }
     if (b.status === 'confirmed') {
       const checkinOpen = b.date === today || b.date === addDays(today, -1);
-      const phoneNote = !b.guest_phone && b.date > today ? `<div class="muted" style="margin-top:8px">${tr('The guest’s number appears here on the day.|رقم الضيف يظهر هنا يوم التجربة.')}</div>` : '';
+      const phoneNote = !b.guest_phone && b.date > today ? `<div class="muted" style="margin-top:8px">${tr('The guest’s number appears here from 9 AM the day before.|رقم الضيف يظهر هنا من الساعة ٩ صباحاً قبل التجربة بيوم.')}</div>` : '';
       return `<div class="card">${base}
         ${b.guest_phone ? `<div class="row"><a class="btn light" href="tel:${esc(b.guest_phone)}">📞 ${tr('Call the guest|اتصل بالضيف')}</a></div>` : phoneNote}
         ${checkinOpen ? `<div class="muted" style="margin-top:12px">${tr('When the guest arrives, ask for their 4-digit check-in code:|لما يوصل الضيف، اطلب منه رمز الحضور (٤ أرقام):')}</div>
