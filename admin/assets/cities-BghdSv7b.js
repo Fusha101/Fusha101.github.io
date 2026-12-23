@@ -1,0 +1,1 @@
+import{O as t,C as i}from"./activities-CZMPOTRU.js";function o(e){if(!e)return"—";if(e===t.id)return t.en;const n=i.find(r=>r.id===e);return n?n.en:e.split(/[_\s-]+/).map(r=>r&&r[0].toUpperCase()+r.slice(1)).join(" ")}export{o as c};
